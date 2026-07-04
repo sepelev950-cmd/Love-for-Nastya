@@ -44,21 +44,45 @@
             100% { opacity: 1; }
         }
 
-        .content {
+        /* Общий контейнер для всех экранов */
+        .content-wrapper {
             position: relative;
             z-index: 2;
             height: 100vh;
+            width: 100%;
             display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Базовый класс для каждого шага */
+        .step {
+            position: absolute;
+            display: none;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             text-align: center;
             padding: 20px;
+            width: 100%;
+            max-width: 800px;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out, transform 1.5s ease-in-out;
+            transform: translateY(20px);
         }
 
+        /* Когда шаг становится активным */
+        .step.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Интро текст с внутренней задержкой появления */
         .intro-text {
             font-size: 1.8em;
             line-height: 1.6;
-            max-width: 700px;
+            margin-bottom: 20px;
             opacity: 0;
             transition: opacity 2s;
         }
@@ -68,7 +92,7 @@
         }
 
         button {
-            margin-top: 40px;
+            margin-top: 30px;
             padding: 18px 50px;
             font-size: 1.4em;
             background: transparent;
@@ -78,6 +102,12 @@
             cursor: pointer;
             transition: all 0.4s;
             box-shadow: 0 0 20px rgba(255, 153, 204, 0.6);
+            opacity: 0;
+            transition: opacity 1.5s, background 0.4s, color 0.4s, box-shadow 0.4s;
+        }
+
+        button.show {
+            opacity: 1;
         }
 
         button:hover {
@@ -86,45 +116,33 @@
             box-shadow: 0 0 30px rgba(255, 153, 204, 0.9);
         }
 
-        .scene {
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            gap: 30px;
-        }
-
+        /* Стили для фото и контента */
         .photo {
             width: 100%;
-            max-width: 520px;
+            max-width: 380px; /* Немного уменьшил, чтобы на мобильных влезало вместе с текстом */
             border-radius: 20px;
-            box-shadow: 0 0 40px rgba(255, 105, 180, 0.6);
-            opacity: 0;
-            transition: opacity 2.5s, transform 3s;
-        }
-
-        .photo.show {
-            opacity: 1;
-            transform: scale(1);
+            box-shadow: 0 0 40px rgba(255, 105, 180, 0.4);
+            margin-bottom: 25px;
         }
 
         .text-block {
-            font-size: 1.45em;
-            line-height: 1.85;
-            max-width: 680px;
-            opacity: 0;
-            transition: opacity 2s;
+            font-size: 1.35em;
+            line-height: 1.6;
+            max-width: 650px;
         }
 
-        .text-block.show {
-            opacity: 1;
+        .text-block p {
+            margin-bottom: 8px;
         }
 
+        /* Сердце */
         .heart {
-            font-size: 180px;
+            font-size: 140px;
             cursor: pointer;
             animation: pulse 2s infinite;
             filter: drop-shadow(0 0 30px #ff1493);
             transition: transform 0.4s;
+            user-select: none;
         }
 
         .heart:hover {
@@ -133,73 +151,76 @@
 
         @keyframes pulse {
             0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.12); }
+            50% { transform: scale(1.1); }
         }
 
         .final-message {
             font-family: 'Dancing Script', cursive;
             font-size: 2.2em;
             color: #ffc2e0;
+            line-height: 1.5;
         }
     </style>
 </head>
 <body>
+
     <div class="stars" id="stars"></div>
 
-    <!-- Intro Screen -->
-    <div class="content" id="intro">
-        <div>
+    <div class="content-wrapper">
+        
+        <div class="step active" id="step1">
             <div id="text1" class="intro-text">Если ты открыла эту страницу… значит сейчас уже ночь.</div>
-            <div id="text2" class="intro-text" style="display:none;">И, скорее всего, я уже сплю…</div>
-            <div id="text3" class="intro-text" style="display:none;">Но есть кое-что, что я очень хотел тебе сказать. ❤️</div>
-            <button id="openBtn" style="display:none;">Открыть</button>
-        </div>
-    </div>
-
-    <!-- Main Scene -->
-    <div class="content scene" id="mainScene">
-        <!-- First Photo + Thanks -->
-        <img id="photo1" class="photo" src="IMG_2439.jpg" alt="Мы вместе">
-        <div id="thanksText" class="text-block">
-            <p>Спасибо тебе.</p>
-            <p>За твою улыбку.</p>
-            <p>За твои глаза.</p>
-            <p>За твоё доброе сердце.</p>
-            <p>За то, что однажды ты появилась в моей жизни.</p>
+            <div id="text2" class="intro-text">И, скорее всего, я уже сплю…</div>
+            <div id="text3" class="intro-text">Но есть кое-что, что я очень хотел тебе сказать. ❤️</div>
+            <button id="openBtn">Открыть</button>
         </div>
 
-        <!-- Second Photo + Poem -->
-        <img id="photo2" class="photo" src="IMG_8140.jpg" alt="Поцелуй на море" style="display:none;">
-        <div id="poemText" class="text-block" style="display:none;">
-            <p>Ты знаешь…</p>
-            <p>Иногда мне кажется, что я так и не научился говорить о своих чувствах.</p>
-            <p>Потому что слова слишком маленькие, чтобы рассказать, как сильно я люблю тебя.</p><br>
-            <p>Я горжусь тобой. Горжусь тем, какой ты человек. Тем, как ты идёшь к своим мечтам. Тем, что никогда не перестаёшь быть настоящей.</p><br>
-            <p>Спасибо… За каждый день рядом. За каждый смех. За каждое объятие. За то, что именно ты стала моим домом.</p><br>
-            <p>И если однажды весь мир спросит, где живёт моё счастье — я просто назову твоё имя.</p>
-            <p style="margin-top:30px; font-size:1.6em; color:#ff99cc;">Настя.</p>
+        <div class="step" id="step2">
+            <img class="photo" src="IMG_2439.jpg" alt="Мы вместе">
+            <div class="text-block">
+                <p>Спасибо тебе.</p>
+                <p>За твою улыбку.</p>
+                <p>За твои глаза.</p>
+                <p>За твоё доброе сердце.</p>
+                <p>За то, что однажды ты появилась в моей жизни.</p>
+            </div>
         </div>
 
-        <!-- Big Heart -->
-        <div id="heartContainer" style="display:none; margin-top:40px;">
+        <div class="step" id="step3">
+            <img class="photo" src="IMG_8140.jpg" alt="Поцелуй на море">
+            <div class="text-block">
+                <p>Ты знаешь…</p>
+                <p>Иногда мне кажется, что я так и не научился говорить о своих чувствах.</p>
+                <p>Потому что слова слишком маленькие, чтобы рассказать, как сильно я люблю тебя.</p>
+                <p style="margin-top: 15px;">Я горжусь тобой. Горжусь тем, какой ты человек. Тем, как ты идёшь к своим мечтам. Тем, что никогда не перестаёшь быть настоящей.</p>
+                <p style="margin-top: 15px;">Спасибо… За каждый день рядом. За каждый смех. За каждое объятие. За то, что именно ты стала моим домом.</p>
+                <p style="margin-top: 15px;">И если однажды весь мир спросит, где живёт моё счастье — я просто назову твоё имя.</p>
+                <p style="margin-top: 15px; font-size: 1.5em; color: #ff99cc; font-weight: bold;">Настя.</p>
+            </div>
+        </div>
+
+        <div class="step" id="step4">
             <div id="bigHeart" class="heart">❤️</div>
+            <p style="margin-top: 20px; color: #ff99cc; font-size: 1.2em;">Нажми на сердце</p>
         </div>
 
-        <!-- Final Message -->
-        <div id="finalMessage" class="final-message" style="display:none; margin-top:30px;">
-            Я люблю тебя сильнее, чем умею выразить словами.<br><br>
-            Спокойной ночи, моя родная. ❤️
+        <div class="step" id="step5">
+            <div class="final-message">
+                Я люблю тебя сильнее, чем умею выразить словами.<br><br>
+                Спокойной ночи, моя родная. ❤️
+            </div>
         </div>
+
     </div>
 
     <script>
-        // Create stars
+        // Создание звезд
         function createStars() {
             const starsContainer = document.getElementById('stars');
-            for (let i = 0; i < 250; i++) {
+            for (let i = 0; i < 200; i++) {
                 const star = document.createElement('div');
                 star.classList.add('star');
-                const size = Math.random() * 3 + 1;
+                const size = Math.random() * 2.5 + 1;
                 star.style.width = `${size}px`;
                 star.style.height = `${size}px`;
                 star.style.left = `${Math.random() * 100}%`;
@@ -209,85 +230,65 @@
             }
         }
 
-        // Sequential intro texts
+        // Логика переключения шагов
+        function switchStep(currentId, nextId) {
+            const currentStep = document.getElementById(currentId);
+            const nextStep = document.getElementById(nextId);
+            
+            // Плавно скрываем текущий шаг
+            currentStep.style.opacity = '0';
+            currentStep.style.transform = 'translateY(-20px)';
+            
+            setTimeout(() => {
+                currentStep.classList.remove('active');
+                
+                // Включаем и плавно показываем следующий шаг
+                nextStep.classList.add('active');
+                // Небольшой хак для запуска transition
+                setTimeout(() => {
+                    nextStep.style.opacity = '1';
+                    nextStep.style.transform = 'translateY(0)';
+                }, 50);
+            }, 1500); // Время совпадает с transition в CSS
+        }
+
+        // Анимация текста на первом экране
         function startIntro() {
             const t1 = document.getElementById('text1');
             const t2 = document.getElementById('text2');
             const t3 = document.getElementById('text3');
             const btn = document.getElementById('openBtn');
 
-            t1.classList.add('show');
-
-            setTimeout(() => {
-                t2.style.display = 'block';
-                setTimeout(() => t2.classList.add('show'), 100);
-            }, 3200);
-
-            setTimeout(() => {
-                t3.style.display = 'block';
-                setTimeout(() => t3.classList.add('show'), 100);
-            }, 6800);
-
-            setTimeout(() => {
-                btn.style.display = 'inline-block';
-            }, 9500);
+            setTimeout(() => t1.classList.add('show'), 500);
+            setTimeout(() => t2.classList.add('show'), 3500);
+            setTimeout(() => t3.classList.add('show'), 6500);
+            setTimeout(() => btn.classList.add('show'), 9000);
         }
 
-        // Main sequence
-        function startMainSequence() {
-            document.getElementById('intro').style.display = 'none';
-            const main = document.getElementById('mainScene');
-            main.style.display = 'flex';
-
-            const photo1 = document.getElementById('photo1');
-            const thanks = document.getElementById('thanksText');
-
-            // Show first photo and text
-            setTimeout(() => {
-                photo1.classList.add('show');
-                thanks.classList.add('show');
-            }, 600);
-
-            // Transition to second photo + poem
-            setTimeout(() => {
-                photo1.style.opacity = '0';
-                thanks.style.opacity = '0';
-
-                setTimeout(() => {
-                    photo1.style.display = 'none';
-                    thanks.style.display = 'none';
-
-                    const photo2 = document.getElementById('photo2');
-                    const poem = document.getElementById('poemText');
-
-                    photo2.style.display = 'block';
-                    poem.style.display = 'block';
-
-                    setTimeout(() => {
-                        photo2.classList.add('show');
-                        poem.classList.add('show');
-                    }, 300);
-                }, 2200);
-            }, 8500);
-
-            // Show big heart
-            setTimeout(() => {
-                document.getElementById('heartContainer').style.display = 'block';
-            }, 16500);
-        }
-
-        // Click on heart
-        document.getElementById('bigHeart').addEventListener('click', () => {
-            document.getElementById('heartContainer').style.display = 'none';
-            document.getElementById('finalMessage').style.display = 'block';
-        });
-
-        // Start everything
         window.onload = () => {
             createStars();
             startIntro();
 
-            document.getElementById('openBtn').addEventListener('click', startMainSequence);
+            // Клик по кнопке "Открыть" -> Переход ко 2 шагу (Первое фото)
+            document.getElementById('openBtn').addEventListener('click', () => {
+                switchStep('step1', 'step2');
+
+                // Через 7 секунд показываем шаг 3 (Стихотворение)
+                setTimeout(() => {
+                    switchStep('step2', 'step3');
+
+                    // Через 12 секунд (чтобы успела прочитать) показываем шаг 4 (Сердце)
+                    setTimeout(() => {
+                        switchStep('step3', 'step4');
+                    }, 14000);
+
+                }, 7000);
+            });
+
+            // Клик на сердце -> Финал
+            document.getElementById('bigHeart').addEventListener('click', () => {
+                switchStep('step4', 'step5');
+            });
         };
     </script>
 </body>
